@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Node.js SDK for the PAR Infinity CPaaS API",
   "author": "PAR Infinity",
-  "homepage": "https://par-infinity.com",
+  "homepage": "https://par-infinity.com/developers/sdks/",
   "repository": { "type": "git", "url": "git+https://github.com/par-infinity/parinfinity-node.git" },
   "license": "MIT",
   "keywords": ["sms", "voice", "whatsapp", "cpaas"],

@@ -2,6 +2,8 @@
 
 For Node.js 18 or newer, with TypeScript types.
 
+[SDK page](https://par-infinity.com/developers/sdks/) | [API reference](https://par-infinity.com/developers/api/)
+
 ## Install
 
 ```bash
