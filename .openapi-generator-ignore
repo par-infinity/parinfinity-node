@@ -1,0 +1,16 @@
+# Handwritten or not needed: the generator leaves these alone
+README.md
+git_push.sh
+.travis.yml
+.gitlab-ci.yml
+.github/**
+package.json
+tsconfig.json
+tsconfig.esm.json
+src/index.ts
+src/client.ts
+src/webhooks.ts
+.gitignore
+.npmignore
+tests/**
+LICENSE
