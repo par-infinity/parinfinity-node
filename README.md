@@ -8,6 +8,8 @@ For Node.js 18 or newer, with TypeScript types.
 npm install git+https://github.com/par-infinity/parinfinity-node.git
 ```
 
+With npm 12 or newer, add `--allow-git=all`.
+
 ## Use
 
 ```js
