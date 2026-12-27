@@ -72,7 +72,7 @@ export class Client {
         const configuration = new Configuration({
             basePath: host,
             apiKey: key,
-            headers: { 'User-Agent': 'parinfinity-node/0.1.0' },
+            headers: { 'User-Agent': 'parinfinity-node/0.1.1' },
             fetchApi: transport(key, options.timeout ?? 30000, options.maxRetries ?? 3, options.maxWait ?? 60000),
             middleware: [{ onError: async ({ error }) => { throw error; } }],  // our errors, not wrapped in FetchError
         });
