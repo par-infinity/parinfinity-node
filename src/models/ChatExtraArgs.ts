@@ -29,7 +29,7 @@ import {
 } from './ChatExtraArgsToolChoice.js';
 
 /**
- * Optional model settings. No other names are accepted.
+ * Optional model settings. They can also be given next to `model`, without `extra_args`. No other names are accepted.
  * @export
  * @interface ChatExtraArgs
  */

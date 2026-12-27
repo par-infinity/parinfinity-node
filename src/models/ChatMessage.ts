@@ -13,6 +13,14 @@
  */
 
 import { mapValues } from '../runtime.js';
+import type { ChatMessageContent } from './ChatMessageContent.js';
+import {
+    ChatMessageContentFromJSON,
+    ChatMessageContentFromJSONTyped,
+    ChatMessageContentToJSON,
+    ChatMessageContentToJSONTyped,
+} from './ChatMessageContent.js';
+
 /**
  * 
  * @export
@@ -24,9 +32,9 @@ export interface ChatMessage {
      */
     role: ChatMessageRoleEnum;
     /**
-     * Text. May be null only for an `assistant` message with `tool_calls`.
+     * 
      */
-    content?: string | null | undefined;
+    content?: ChatMessageContent | undefined;
     /**
      * 
      */
@@ -70,7 +78,7 @@ export function ChatMessageFromJSONTyped(json: any, ignoreDiscriminator: boolean
     return {
         
         'role': json['role'],
-        'content': json['content'] === undefined ? undefined : json['content'] === null ? null : json['content'],
+        'content': json['content'] == null ? undefined : ChatMessageContentFromJSON(json['content']),
         'toolCalls': json['tool_calls'] == null ? undefined : json['tool_calls'],
         'toolCallId': json['tool_call_id'] == null ? undefined : json['tool_call_id'],
     };
@@ -88,7 +96,7 @@ export function ChatMessageToJSONTyped(value?: ChatMessage | null, ignoreDiscrim
     return {
         
         'role': value['role'],
-        'content': value['content'],
+        'content': ChatMessageContentToJSON(value['content']),
         'tool_calls': value['toolCalls'],
         'tool_call_id': value['toolCallId'],
     };

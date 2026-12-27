@@ -16,15 +16,15 @@ test('sends the documented request', async () => {
     const sent = await make('reused-drop').sendSms(sms);
     assert.equal(sent.originationMessageId, 'acba1293an');
     const [c] = await calls('reused-drop');
-    assert.deepEqual([c.method, c.path, c.auth, c.agent], ['POST', '/api/v1/sms/send/', 'test-key', 'parinfinity-node/0.1.1']);
+    assert.deepEqual([c.method, c.path, c.auth, c.agent], ['POST', '/api/v1/sms/send/', 'test-key', 'parinfinity-node/0.2.0']);
     assert.deepEqual(JSON.parse(c.body), { from: '12345', to: '12025550123', message: 'Hi', bind_name: 'b' });
 });
 
 test('every endpoint', async (t) => {
     const client = make('ok');
-    const areas = [client.sms, client.account, client.numbers, client.voice, client.email, client.whatsapp, client.media, client.flow, client.ai];
+    const areas = [client.sms, client.account, client.numbers, client.voice, client.email, client.whatsapp, client.rcs, client.media, client.flow, client.ai];
     const ops = await (await fetch(API + '/_ops')).json();
-    assert.equal(ops.length, 51);
+    assert.equal(ops.length, 61);
     for (const op of ops) await t.test(op.id, async () => {
         const area = areas.find((a) => typeof a[op.id] === 'function');
         assert.ok(area, 'no SDK method');
@@ -98,4 +98,16 @@ test('webhook', () => {
     const h = (ts) => ({ 'x-webhook-timestamp': String(ts), 'X-Webhook-Signature': 'sha256=' + createHmac('sha256', 's').update(`${ts}.${body}`).digest('hex') });
     assert.ok(sdk.verifyWebhook('s', h(now), body)); assert.ok(sdk.verifyWebhook('s', new Headers(h(now)), Buffer.from(body)));
     for (const [secret, headers, b] of [['x', h(now), body], ['s', h(now), body + ' '], ['s', h(now - 400), body], ['s', {}, body]]) assert.ok(!sdk.verifyWebhook(secret, headers, b));
+});
+test('chat: text, images and AI errors', async () => {
+    const chat = (scenario, content, more) => make(scenario).ai.createOpenAIChatCompletion({ openAIChatRequest: { model: 'm', messages: [{ role: 'user', content }], ...more } });
+    await chat('chat', 'Hello');
+    await chat('chat', [{ type: 'text', text: 'What is this?' }, { type: 'image_url', imageUrl: { url: 'https://example.com/a.png' } }]);
+    assert.deepEqual((await calls('chat')).map((c) => JSON.parse(c.body).messages[0].content), ['Hello', [{"type": "text", "text": "What is this?"}, {"type": "image_url", "image_url": {"url": "https://example.com/a.png"}}]]);
+    await assert.rejects(chat('ai-error', 'Hello'), { status: 404, reason: 'This model does not exist' });
+    // The README says that these do not work. When this fails, they do: change the README.
+    const messages = [{ role: 'user', content: 'Hello' }];
+    await assert.rejects(make('stream').ai.createOpenAIChatCompletion({ openAIChatRequest: { model: 'm', stream: true, messages } }));
+    await assert.rejects(make('stream').ai.createChatCompletion({ chatCompletionRequest: { model: 'm', stream: true, messages } }));
+    await assert.rejects(make('text').ai.createOpenAITranscription({ file: new Blob(['x']), model: 'm', responseFormat: 'text' }));
 });

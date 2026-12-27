@@ -47,6 +47,10 @@ export interface ChatCompletionRequest {
      */
     maxOutputTokens?: number | undefined;
     /**
+     * `true`: the answer comes in parts, as server-sent events.
+     */
+    stream?: boolean | undefined;
+    /**
      * 
      */
     extraArgs?: ChatExtraArgs | undefined;
@@ -74,6 +78,7 @@ export function ChatCompletionRequestFromJSONTyped(json: any, ignoreDiscriminato
         'model': json['model'],
         'messages': ((json['messages'] as Array<any>).map(ChatMessageFromJSON)),
         'maxOutputTokens': json['max_output_tokens'] == null ? undefined : json['max_output_tokens'],
+        'stream': json['stream'] == null ? undefined : json['stream'],
         'extraArgs': json['extra_args'] == null ? undefined : ChatExtraArgsFromJSON(json['extra_args']),
     };
 }
@@ -92,6 +97,7 @@ export function ChatCompletionRequestToJSONTyped(value?: ChatCompletionRequest |
         'model': value['model'],
         'messages': ((value['messages'] as Array<any>).map(ChatMessageToJSON)),
         'max_output_tokens': value['maxOutputTokens'],
+        'stream': value['stream'],
         'extra_args': ChatExtraArgsToJSON(value['extraArgs']),
     };
 }

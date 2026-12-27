@@ -19,6 +19,16 @@ import {
     AIErrorResponseToJSON,
 } from '../models/AIErrorResponse.js';
 import {
+    type AIModel,
+    AIModelFromJSON,
+    AIModelToJSON,
+} from '../models/AIModel.js';
+import {
+    type AIModelList,
+    AIModelListFromJSON,
+    AIModelListToJSON,
+} from '../models/AIModelList.js';
+import {
     type AIRequest,
     AIRequestFromJSON,
     AIRequestToJSON,
@@ -28,23 +38,81 @@ import {
     ChatCompletionRequestFromJSON,
     ChatCompletionRequestToJSON,
 } from '../models/ChatCompletionRequest.js';
+import {
+    type OpenAIChatRequest,
+    OpenAIChatRequestFromJSON,
+    OpenAIChatRequestToJSON,
+} from '../models/OpenAIChatRequest.js';
+import {
+    type OpenAIChatResponse,
+    OpenAIChatResponseFromJSON,
+    OpenAIChatResponseToJSON,
+} from '../models/OpenAIChatResponse.js';
+import {
+    type OpenAIErrorResponse,
+    OpenAIErrorResponseFromJSON,
+    OpenAIErrorResponseToJSON,
+} from '../models/OpenAIErrorResponse.js';
+import {
+    type OpenAITranscription,
+    OpenAITranscriptionFromJSON,
+    OpenAITranscriptionToJSON,
+} from '../models/OpenAITranscription.js';
 
 export interface CreateChatCompletionRequest {
-    /**
-     * 8 to 128 characters, different for each new request.
-     */
-    idempotencyKey: string;
     /**
      * 
      */
     chatCompletionRequest: ChatCompletionRequest;
+    /**
+     * Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once.
+     */
+    idempotencyKey?: string | undefined;
+}
+
+export interface CreateOpenAIChatCompletionRequest {
+    /**
+     * 
+     */
+    openAIChatRequest: OpenAIChatRequest;
+    /**
+     * Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once.
+     */
+    idempotencyKey?: string | undefined;
+}
+
+export interface CreateOpenAITranscriptionRequest {
+    /**
+     * The audio file. Size and length are limited by your account.
+     */
+    file: Blob;
+    /**
+     * 
+     */
+    model: string;
+    /**
+     * Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once.
+     */
+    idempotencyKey?: string | undefined;
+    /**
+     * 
+     */
+    language?: string | undefined;
+    /**
+     * 
+     */
+    prompt?: string | undefined;
+    /**
+     * 
+     */
+    temperature?: number | undefined;
+    /**
+     * 
+     */
+    responseFormat?: CreateOpenAITranscriptionResponseFormatEnum | undefined;
 }
 
 export interface CreateTranscriptionRequest {
-    /**
-     * 8 to 128 characters, different for each new request.
-     */
-    idempotencyKey: string;
     /**
      * The audio file. Size and length are limited by your account.
      */
@@ -54,6 +122,10 @@ export interface CreateTranscriptionRequest {
      */
     model: string;
     /**
+     * Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once.
+     */
+    idempotencyKey?: string | undefined;
+    /**
      * Optional JSON text with `language`, `prompt` or `temperature`.
      */
     extraArgs?: string | undefined;
@@ -61,6 +133,13 @@ export interface CreateTranscriptionRequest {
      * `false`: wait for the result.
      */
     async?: CreateTranscriptionAsyncEnum | undefined;
+}
+
+export interface GetAIModelRequest {
+    /**
+     * 
+     */
+    modelId: string;
 }
 
 export interface GetAIRequestRequest {
@@ -79,13 +158,6 @@ export class AIApi extends runtime.BaseAPI {
      * Creates request options for createChatCompletion without sending the request
      */
     async createChatCompletionRequestOpts(requestParameters: CreateChatCompletionRequest): Promise<runtime.RequestOpts> {
-        if (requestParameters['idempotencyKey'] == null) {
-            throw new runtime.RequiredError(
-                'idempotencyKey',
-                'Required parameter "idempotencyKey" was null or undefined when calling createChatCompletion().'
-            );
-        }
-
         if (requestParameters['chatCompletionRequest'] == null) {
             throw new runtime.RequiredError(
                 'chatCompletionRequest',
@@ -120,7 +192,7 @@ export class AIApi extends runtime.BaseAPI {
     }
 
     /**
-     * Send a conversation to a model and get its answer. The answer is in `result`.  Tools are never run by us: when the model wants one, `result` has the tool call for you to run. Streaming is not available: leave `stream` out. 
+     * Send a conversation to a model and get its answer. The answer is in `result`.  Tools are never run by us: when the model wants one, `result` has the tool call for you to run.  With `stream` = `true` the answer is a list of server-sent events: `data:` with a part of the answer, at the end `event: settlement` and `data: [DONE]`; `event: error` if it fails.  For a library made for OpenAI, use **Chat completion (OpenAI format)**. 
      * Chat completion
      */
     async createChatCompletionRaw(requestParameters: CreateChatCompletionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AIRequest>> {
@@ -131,7 +203,7 @@ export class AIApi extends runtime.BaseAPI {
     }
 
     /**
-     * Send a conversation to a model and get its answer. The answer is in `result`.  Tools are never run by us: when the model wants one, `result` has the tool call for you to run. Streaming is not available: leave `stream` out. 
+     * Send a conversation to a model and get its answer. The answer is in `result`.  Tools are never run by us: when the model wants one, `result` has the tool call for you to run.  With `stream` = `true` the answer is a list of server-sent events: `data:` with a part of the answer, at the end `event: settlement` and `data: [DONE]`; `event: error` if it fails.  For a library made for OpenAI, use **Chat completion (OpenAI format)**. 
      * Chat completion
      */
     async createChatCompletion(requestParameters: CreateChatCompletionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AIRequest> {
@@ -140,16 +212,164 @@ export class AIApi extends runtime.BaseAPI {
     }
 
     /**
-     * Creates request options for createTranscription without sending the request
+     * Creates request options for createOpenAIChatCompletion without sending the request
      */
-    async createTranscriptionRequestOpts(requestParameters: CreateTranscriptionRequest): Promise<runtime.RequestOpts> {
-        if (requestParameters['idempotencyKey'] == null) {
+    async createOpenAIChatCompletionRequestOpts(requestParameters: CreateOpenAIChatCompletionRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['openAIChatRequest'] == null) {
             throw new runtime.RequiredError(
-                'idempotencyKey',
-                'Required parameter "idempotencyKey" was null or undefined when calling createTranscription().'
+                'openAIChatRequest',
+                'Required parameter "openAIChatRequest" was null or undefined when calling createOpenAIChatCompletion().'
             );
         }
 
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['idempotencyKey'] != null) {
+            headerParameters['Idempotency-Key'] = String(requestParameters['idempotencyKey']);
+        }
+
+        if (this.configuration && this.configuration.apiKey) {
+            headerParameters["Authorization"] = await this.configuration.apiKey("Authorization"); // ApiKeyAuth authentication
+        }
+
+
+        let urlPath = `/ai/openai/chat/completions/`;
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: OpenAIChatRequestToJSON(requestParameters['openAIChatRequest']),
+        };
+    }
+
+    /**
+     * The same service as **Chat completion**, with the request and answer of OpenAI, so that libraries and tools made for OpenAI work: set the base URL to `https://api.par-infinity.com/api/v1/ai/openai` and use your API key.  With `stream` = `true` the answer is a list of `data:` events with `chat.completion.chunk` objects, then `data: [DONE]`. Tools are never run by us: the answer has the tool call for you to run. 
+     * Chat completion (OpenAI format)
+     */
+    async createOpenAIChatCompletionRaw(requestParameters: CreateOpenAIChatCompletionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<OpenAIChatResponse>> {
+        const requestOptions = await this.createOpenAIChatCompletionRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => OpenAIChatResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * The same service as **Chat completion**, with the request and answer of OpenAI, so that libraries and tools made for OpenAI work: set the base URL to `https://api.par-infinity.com/api/v1/ai/openai` and use your API key.  With `stream` = `true` the answer is a list of `data:` events with `chat.completion.chunk` objects, then `data: [DONE]`. Tools are never run by us: the answer has the tool call for you to run. 
+     * Chat completion (OpenAI format)
+     */
+    async createOpenAIChatCompletion(requestParameters: CreateOpenAIChatCompletionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<OpenAIChatResponse> {
+        const response = await this.createOpenAIChatCompletionRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for createOpenAITranscription without sending the request
+     */
+    async createOpenAITranscriptionRequestOpts(requestParameters: CreateOpenAITranscriptionRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['file'] == null) {
+            throw new runtime.RequiredError(
+                'file',
+                'Required parameter "file" was null or undefined when calling createOpenAITranscription().'
+            );
+        }
+
+        if (requestParameters['model'] == null) {
+            throw new runtime.RequiredError(
+                'model',
+                'Required parameter "model" was null or undefined when calling createOpenAITranscription().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['idempotencyKey'] != null) {
+            headerParameters['Idempotency-Key'] = String(requestParameters['idempotencyKey']);
+        }
+
+        if (this.configuration && this.configuration.apiKey) {
+            headerParameters["Authorization"] = await this.configuration.apiKey("Authorization"); // ApiKeyAuth authentication
+        }
+
+        const consumes: runtime.Consume[] = [
+            { contentType: 'multipart/form-data' },
+        ];
+        const canConsumeForm = runtime.canConsumeForm(consumes);
+
+        let formParams: { append(param: string, value: any): any };
+        if (canConsumeForm) {
+            formParams = new FormData();
+        } else {
+            formParams = new URLSearchParams();
+        }
+
+        if (requestParameters['file'] != null) {
+            formParams.append('file', requestParameters['file'] as any);
+        }
+
+        if (requestParameters['model'] != null) {
+            formParams.append('model', requestParameters['model'] as any);
+        }
+
+        if (requestParameters['language'] != null) {
+            formParams.append('language', requestParameters['language'] as any);
+        }
+
+        if (requestParameters['prompt'] != null) {
+            formParams.append('prompt', requestParameters['prompt'] as any);
+        }
+
+        if (requestParameters['temperature'] != null) {
+            formParams.append('temperature', requestParameters['temperature'] as any);
+        }
+
+        if (requestParameters['responseFormat'] != null) {
+            formParams.append('response_format', requestParameters['responseFormat'] as any);
+        }
+
+
+        let urlPath = `/ai/openai/audio/transcriptions/`;
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: formParams,
+        };
+    }
+
+    /**
+     * Turn an audio file into text; the answer has the text. For long files, **Transcribe audio** can work in the background. 
+     * Transcribe audio (OpenAI format)
+     */
+    async createOpenAITranscriptionRaw(requestParameters: CreateOpenAITranscriptionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<OpenAITranscription>> {
+        const requestOptions = await this.createOpenAITranscriptionRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => OpenAITranscriptionFromJSON(jsonValue));
+    }
+
+    /**
+     * Turn an audio file into text; the answer has the text. For long files, **Transcribe audio** can work in the background. 
+     * Transcribe audio (OpenAI format)
+     */
+    async createOpenAITranscription(requestParameters: CreateOpenAITranscriptionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<OpenAITranscription> {
+        const response = await this.createOpenAITranscriptionRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for createTranscription without sending the request
+     */
+    async createTranscriptionRequestOpts(requestParameters: CreateTranscriptionRequest): Promise<runtime.RequestOpts> {
         if (requestParameters['file'] == null) {
             throw new runtime.RequiredError(
                 'file',
@@ -237,6 +457,57 @@ export class AIApi extends runtime.BaseAPI {
     }
 
     /**
+     * Creates request options for getAIModel without sending the request
+     */
+    async getAIModelRequestOpts(requestParameters: GetAIModelRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['modelId'] == null) {
+            throw new runtime.RequiredError(
+                'modelId',
+                'Required parameter "modelId" was null or undefined when calling getAIModel().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.apiKey) {
+            headerParameters["Authorization"] = await this.configuration.apiKey("Authorization"); // ApiKeyAuth authentication
+        }
+
+
+        let urlPath = `/ai/openai/models/{model_id}/`;
+        urlPath = urlPath.replace('{model_id}', encodeURIComponent(String(requestParameters['modelId'])));
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * One model your account can use. 
+     * Get a model (OpenAI format)
+     */
+    async getAIModelRaw(requestParameters: GetAIModelRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AIModel>> {
+        const requestOptions = await this.getAIModelRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => AIModelFromJSON(jsonValue));
+    }
+
+    /**
+     * One model your account can use. 
+     * Get a model (OpenAI format)
+     */
+    async getAIModel(requestParameters: GetAIModelRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AIModel> {
+        const response = await this.getAIModelRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Creates request options for getAIRequest without sending the request
      */
     async getAIRequestRequestOpts(requestParameters: GetAIRequestRequest): Promise<runtime.RequestOpts> {
@@ -287,8 +558,60 @@ export class AIApi extends runtime.BaseAPI {
         return await response.value();
     }
 
+    /**
+     * Creates request options for listAIModels without sending the request
+     */
+    async listAIModelsRequestOpts(): Promise<runtime.RequestOpts> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.apiKey) {
+            headerParameters["Authorization"] = await this.configuration.apiKey("Authorization"); // ApiKeyAuth authentication
+        }
+
+
+        let urlPath = `/ai/openai/models/`;
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * The models your account can use now. 
+     * List models (OpenAI format)
+     */
+    async listAIModelsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AIModelList>> {
+        const requestOptions = await this.listAIModelsRequestOpts();
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => AIModelListFromJSON(jsonValue));
+    }
+
+    /**
+     * The models your account can use now. 
+     * List models (OpenAI format)
+     */
+    async listAIModels(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AIModelList> {
+        const response = await this.listAIModelsRaw(initOverrides);
+        return await response.value();
+    }
+
 }
 
+/**
+ * @export
+ */
+export const CreateOpenAITranscriptionResponseFormatEnum = {
+    Json: 'json',
+    Text: 'text',
+    VerboseJson: 'verbose_json',
+} as const;
+export type CreateOpenAITranscriptionResponseFormatEnum = typeof CreateOpenAITranscriptionResponseFormatEnum[keyof typeof CreateOpenAITranscriptionResponseFormatEnum];
 /**
  * @export
  */

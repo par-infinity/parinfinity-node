@@ -9,6 +9,7 @@ Name | Type
 `model` | string
 `messages` | [Array&lt;ChatMessage&gt;](ChatMessage.md)
 `maxOutputTokens` | number
+`stream` | boolean
 `extraArgs` | [ChatExtraArgs](ChatExtraArgs.md)
 
 ## Example
@@ -21,6 +22,7 @@ const example = {
   "model": your-model,
   "messages": [{"role":"user","content":"Hello"}],
   "maxOutputTokens": null,
+  "stream": null,
   "extraArgs": null,
 } satisfies ChatCompletionRequest
 

@@ -5,18 +5,22 @@ All URIs are relative to *https://api.par-infinity.com/api/v1*
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
 | [**createChatCompletion**](AIApi.md#createchatcompletion) | **POST** /ai/chat/completions/ | Chat completion |
+| [**createOpenAIChatCompletion**](AIApi.md#createopenaichatcompletion) | **POST** /ai/openai/chat/completions/ | Chat completion (OpenAI format) |
+| [**createOpenAITranscription**](AIApi.md#createopenaitranscription) | **POST** /ai/openai/audio/transcriptions/ | Transcribe audio (OpenAI format) |
 | [**createTranscription**](AIApi.md#createtranscription) | **POST** /ai/audio/transcriptions/ | Transcribe audio |
+| [**getAIModel**](AIApi.md#getaimodel) | **GET** /ai/openai/models/{model_id}/ | Get a model (OpenAI format) |
 | [**getAIRequest**](AIApi.md#getairequest) | **GET** /ai/requests/{request_id}/ | Get an AI request |
+| [**listAIModels**](AIApi.md#listaimodels) | **GET** /ai/openai/models/ | List models (OpenAI format) |
 
 
 
 ## createChatCompletion
 
-> AIRequest createChatCompletion(idempotencyKey, chatCompletionRequest)
+> AIRequest createChatCompletion(chatCompletionRequest, idempotencyKey)
 
 Chat completion
 
-Send a conversation to a model and get its answer. The answer is in &#x60;result&#x60;.  Tools are never run by us: when the model wants one, &#x60;result&#x60; has the tool call for you to run. Streaming is not available: leave &#x60;stream&#x60; out. 
+Send a conversation to a model and get its answer. The answer is in &#x60;result&#x60;.  Tools are never run by us: when the model wants one, &#x60;result&#x60; has the tool call for you to run.  With &#x60;stream&#x60; &#x3D; &#x60;true&#x60; the answer is a list of server-sent events: &#x60;data:&#x60; with a part of the answer, at the end &#x60;event: settlement&#x60; and &#x60;data: [DONE]&#x60;; &#x60;event: error&#x60; if it fails.  For a library made for OpenAI, use **Chat completion (OpenAI format)**. 
 
 ### Example
 
@@ -36,10 +40,10 @@ async function example() {
   const api = new AIApi(config);
 
   const body = {
-    // string | 8 to 128 characters, different for each new request.
-    idempotencyKey: order-1042-summary,
     // ChatCompletionRequest
     chatCompletionRequest: ...,
+    // string | Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once. (optional)
+    idempotencyKey: order-1042-summary,
   } satisfies CreateChatCompletionRequest;
 
   try {
@@ -59,8 +63,8 @@ example().catch(console.error);
 
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
-| **idempotencyKey** | `string` | 8 to 128 characters, different for each new request. | [Defaults to `undefined`] |
 | **chatCompletionRequest** | [ChatCompletionRequest](ChatCompletionRequest.md) |  | |
+| **idempotencyKey** | `string` | Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once. | [Optional] [Defaults to `undefined`] |
 
 ### Return type
 
@@ -90,7 +94,191 @@ example().catch(console.error);
 | **413** | The request is too large |  -  |
 | **415** | Unsupported Media Type |  -  |
 | **429** | A limit of your account or API key was reached |  -  |
-| **501** | Streaming is not available |  -  |
+| **502** | The request failed |  -  |
+| **503** | The service is not available; try again later |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## createOpenAIChatCompletion
+
+> OpenAIChatResponse createOpenAIChatCompletion(openAIChatRequest, idempotencyKey)
+
+Chat completion (OpenAI format)
+
+The same service as **Chat completion**, with the request and answer of OpenAI, so that libraries and tools made for OpenAI work: set the base URL to &#x60;https://api.par-infinity.com/api/v1/ai/openai&#x60; and use your API key.  With &#x60;stream&#x60; &#x3D; &#x60;true&#x60; the answer is a list of &#x60;data:&#x60; events with &#x60;chat.completion.chunk&#x60; objects, then &#x60;data: [DONE]&#x60;. Tools are never run by us: the answer has the tool call for you to run. 
+
+### Example
+
+```ts
+import {
+  Configuration,
+  AIApi,
+} from 'parinfinity';
+import type { CreateOpenAIChatCompletionRequest } from 'parinfinity';
+
+async function example() {
+  console.log("🚀 Testing parinfinity SDK...");
+  const config = new Configuration({ 
+    // To configure API key authorization: ApiKeyAuth
+    apiKey: "YOUR API KEY",
+  });
+  const api = new AIApi(config);
+
+  const body = {
+    // OpenAIChatRequest
+    openAIChatRequest: ...,
+    // string | Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once. (optional)
+    idempotencyKey: order-1042-summary,
+  } satisfies CreateOpenAIChatCompletionRequest;
+
+  try {
+    const data = await api.createOpenAIChatCompletion(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **openAIChatRequest** | [OpenAIChatRequest](OpenAIChatRequest.md) |  | |
+| **idempotencyKey** | `string` | Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once. | [Optional] [Defaults to `undefined`] |
+
+### Return type
+
+[**OpenAIChatResponse**](OpenAIChatResponse.md)
+
+### Authorization
+
+[ApiKeyAuth](../README.md#ApiKeyAuth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`, `text/event-stream`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+| **400** | The request is not valid |  -  |
+| **401** | Missing or invalid API key |  -  |
+| **402** | Balance not available |  -  |
+| **403** | AI or the model is not enabled for your account, or the API key has no ai scope |  -  |
+| **405** | Method Not Allowed |  -  |
+| **409** | The Idempotency-Key was used for a different request, or that request is still running |  -  |
+| **413** | The request is too large |  -  |
+| **415** | Unsupported Media Type |  -  |
+| **429** | A limit of your account or API key was reached |  -  |
+| **502** | The request failed |  -  |
+| **503** | The service is not available; try again later |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## createOpenAITranscription
+
+> OpenAITranscription createOpenAITranscription(file, model, idempotencyKey, language, prompt, temperature, responseFormat)
+
+Transcribe audio (OpenAI format)
+
+Turn an audio file into text; the answer has the text. For long files, **Transcribe audio** can work in the background. 
+
+### Example
+
+```ts
+import {
+  Configuration,
+  AIApi,
+} from 'parinfinity';
+import type { CreateOpenAITranscriptionRequest } from 'parinfinity';
+
+async function example() {
+  console.log("🚀 Testing parinfinity SDK...");
+  const config = new Configuration({ 
+    // To configure API key authorization: ApiKeyAuth
+    apiKey: "YOUR API KEY",
+  });
+  const api = new AIApi(config);
+
+  const body = {
+    // Blob | The audio file. Size and length are limited by your account.
+    file: BINARY_DATA_HERE,
+    // string
+    model: model_example,
+    // string | Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once. (optional)
+    idempotencyKey: order-1042-summary,
+    // string (optional)
+    language: language_example,
+    // string (optional)
+    prompt: prompt_example,
+    // number (optional)
+    temperature: 8.14,
+    // string (optional)
+    responseFormat: responseFormat_example,
+  } satisfies CreateOpenAITranscriptionRequest;
+
+  try {
+    const data = await api.createOpenAITranscription(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **file** | `Blob` | The audio file. Size and length are limited by your account. | [Defaults to `undefined`] |
+| **model** | `string` |  | [Defaults to `undefined`] |
+| **idempotencyKey** | `string` | Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once. | [Optional] [Defaults to `undefined`] |
+| **language** | `string` |  | [Optional] [Defaults to `undefined`] |
+| **prompt** | `string` |  | [Optional] [Defaults to `undefined`] |
+| **temperature** | `number` |  | [Optional] [Defaults to `undefined`] |
+| **responseFormat** | `json`, `text`, `verbose_json` |  | [Optional] [Defaults to `&#39;json&#39;`] [Enum: json, text, verbose_json] |
+
+### Return type
+
+[**OpenAITranscription**](OpenAITranscription.md)
+
+### Authorization
+
+[ApiKeyAuth](../README.md#ApiKeyAuth)
+
+### HTTP request headers
+
+- **Content-Type**: `multipart/form-data`
+- **Accept**: `application/json`, `text/plain`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+| **400** | The request is not valid |  -  |
+| **401** | Missing or invalid API key |  -  |
+| **402** | Balance not available |  -  |
+| **403** | AI or the model is not enabled for your account, or the API key has no ai scope |  -  |
+| **405** | Method Not Allowed |  -  |
+| **409** | The Idempotency-Key was used for a different request, or that request is still running |  -  |
+| **413** | The request is too large |  -  |
+| **415** | Unsupported Media Type |  -  |
+| **429** | A limit of your account or API key was reached |  -  |
 | **502** | The request failed |  -  |
 | **503** | The service is not available; try again later |  -  |
 
@@ -99,7 +287,7 @@ example().catch(console.error);
 
 ## createTranscription
 
-> AIRequest createTranscription(idempotencyKey, file, model, extraArgs, async)
+> AIRequest createTranscription(file, model, idempotencyKey, extraArgs, async)
 
 Transcribe audio
 
@@ -123,12 +311,12 @@ async function example() {
   const api = new AIApi(config);
 
   const body = {
-    // string | 8 to 128 characters, different for each new request.
-    idempotencyKey: order-1042-summary,
     // Blob | The audio file. Size and length are limited by your account.
     file: BINARY_DATA_HERE,
     // string | A model enabled for your account.
     model: model_example,
+    // string | Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once. (optional)
+    idempotencyKey: order-1042-summary,
     // string | Optional JSON text with `language`, `prompt` or `temperature`. (optional)
     extraArgs: extraArgs_example,
     // string | `false`: wait for the result. (optional)
@@ -152,9 +340,9 @@ example().catch(console.error);
 
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
-| **idempotencyKey** | `string` | 8 to 128 characters, different for each new request. | [Defaults to `undefined`] |
 | **file** | `Blob` | The audio file. Size and length are limited by your account. | [Defaults to `undefined`] |
 | **model** | `string` | A model enabled for your account. | [Defaults to `undefined`] |
+| **idempotencyKey** | `string` | Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once. | [Optional] [Defaults to `undefined`] |
 | **extraArgs** | `string` | Optional JSON text with &#x60;language&#x60;, &#x60;prompt&#x60; or &#x60;temperature&#x60;. | [Optional] [Defaults to `undefined`] |
 | **async** | `true`, `false` | &#x60;false&#x60;: wait for the result. | [Optional] [Defaults to `&#39;true&#39;`] [Enum: true, false] |
 
@@ -187,6 +375,83 @@ example().catch(console.error);
 | **415** | The audio format is not supported |  -  |
 | **429** | A limit of your account or API key was reached |  -  |
 | **502** | The request failed |  -  |
+| **503** | The service is not available; try again later |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## getAIModel
+
+> AIModel getAIModel(modelId)
+
+Get a model (OpenAI format)
+
+One model your account can use. 
+
+### Example
+
+```ts
+import {
+  Configuration,
+  AIApi,
+} from 'parinfinity';
+import type { GetAIModelRequest } from 'parinfinity';
+
+async function example() {
+  console.log("🚀 Testing parinfinity SDK...");
+  const config = new Configuration({ 
+    // To configure API key authorization: ApiKeyAuth
+    apiKey: "YOUR API KEY",
+  });
+  const api = new AIApi(config);
+
+  const body = {
+    // string
+    modelId: modelId_example,
+  } satisfies GetAIModelRequest;
+
+  try {
+    const data = await api.getAIModel(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **modelId** | `string` |  | [Defaults to `undefined`] |
+
+### Return type
+
+[**AIModel**](AIModel.md)
+
+### Authorization
+
+[ApiKeyAuth](../README.md#ApiKeyAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+| **401** | Missing or invalid API key |  -  |
+| **403** | AI or the model is not enabled for your account, or the API key has no ai scope |  -  |
+| **404** | The model does not exist or is not enabled for your account |  -  |
+| **405** | Method Not Allowed |  -  |
+| **429** | A limit of your account or API key was reached |  -  |
 | **503** | The service is not available; try again later |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
@@ -266,6 +531,74 @@ example().catch(console.error);
 | **405** | Method Not Allowed |  -  |
 | **429** | API rate limit exceeded |  -  |
 | **502** | The request failed |  -  |
+| **503** | The service is not available; try again later |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## listAIModels
+
+> AIModelList listAIModels()
+
+List models (OpenAI format)
+
+The models your account can use now. 
+
+### Example
+
+```ts
+import {
+  Configuration,
+  AIApi,
+} from 'parinfinity';
+import type { ListAIModelsRequest } from 'parinfinity';
+
+async function example() {
+  console.log("🚀 Testing parinfinity SDK...");
+  const config = new Configuration({ 
+    // To configure API key authorization: ApiKeyAuth
+    apiKey: "YOUR API KEY",
+  });
+  const api = new AIApi(config);
+
+  try {
+    const data = await api.listAIModels();
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+This endpoint does not need any parameter.
+
+### Return type
+
+[**AIModelList**](AIModelList.md)
+
+### Authorization
+
+[ApiKeyAuth](../README.md#ApiKeyAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+| **401** | Missing or invalid API key |  -  |
+| **403** | AI or the model is not enabled for your account, or the API key has no ai scope |  -  |
+| **405** | Method Not Allowed |  -  |
+| **429** | A limit of your account or API key was reached |  -  |
 | **503** | The service is not available; try again later |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)

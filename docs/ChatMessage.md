@@ -7,7 +7,7 @@
 Name | Type
 ------------ | -------------
 `role` | string
-`content` | string
+`content` | [ChatMessageContent](ChatMessageContent.md)
 `toolCalls` | Array&lt;{ [key: string]: any; }&gt;
 `toolCallId` | string
 

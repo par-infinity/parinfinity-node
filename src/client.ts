@@ -1,6 +1,6 @@
 /** Handwritten client on top of the generated code; not changed by regenerating. For servers only: never ship the API key to a browser. */
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { AIApi, AccountApi, EmailApi, FlowApi, MediaApi, NumbersApi, SMSApi, VoiceApi, WhatsAppApi } from './apis/index.js';
+import { AIApi, AccountApi, EmailApi, FlowApi, MediaApi, NumbersApi, RCSApi, SMSApi, VoiceApi, WhatsAppApi } from './apis/index.js';
 import type { Balance, SmsSend, SmsSendResponse } from './models/index.js';
 import { Configuration } from './runtime.js';
 
@@ -57,6 +57,7 @@ export class Client {
     readonly voice: VoiceApi;
     readonly email: EmailApi;
     readonly whatsapp: WhatsAppApi;
+    readonly rcs: RCSApi;
     readonly media: MediaApi;
     readonly flow: FlowApi;
     readonly ai: AIApi;
@@ -72,7 +73,7 @@ export class Client {
         const configuration = new Configuration({
             basePath: host,
             apiKey: key,
-            headers: { 'User-Agent': 'parinfinity-node/0.1.1' },
+            headers: { 'User-Agent': 'parinfinity-node/0.2.0' },
             fetchApi: transport(key, options.timeout ?? 30000, options.maxRetries ?? 3, options.maxWait ?? 60000),
             middleware: [{ onError: async ({ error }) => { throw error; } }],  // our errors, not wrapped in FetchError
         });
@@ -82,6 +83,7 @@ export class Client {
         this.voice = new VoiceApi(configuration);
         this.email = new EmailApi(configuration);
         this.whatsapp = new WhatsAppApi(configuration);
+        this.rcs = new RCSApi(configuration);
         this.media = new MediaApi(configuration);
         this.flow = new FlowApi(configuration);
         this.ai = new AIApi(configuration);
@@ -140,7 +142,7 @@ function transport(key: string, timeout: number, maxRetries: number, maxWait: nu
 }
 
 function apiError(status: number, body: string): ApiError {
-    const reason = parse(body)?.error?.reason ?? 'The API answered with an error';
+    const reason = parse(body)?.error?.reason ?? parse(body)?.error?.message ?? 'The API answered with an error';
     return status === 404 ? new NotFoundError(status, reason, body) : new ApiError(status, reason, body);
 }
 
