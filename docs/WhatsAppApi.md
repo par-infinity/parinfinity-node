@@ -44,7 +44,7 @@ async function example() {
 
   const body = {
     // SendWhatsappMessageRequest
-    sendWhatsappMessageRequest: ...,
+    sendWhatsappMessageRequest: {"message_type":"text","from":"15551234567","to":"12025550123","message":"Hello"},
   } satisfies SendWhatsappMessageOperationRequest;
 
   try {

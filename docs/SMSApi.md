@@ -117,7 +117,7 @@ async function example() {
 
   const body = {
     // SmsSend
-    smsSend: ...,
+    smsSend: {"from":"12345","to":"12025550123","message":"This is a test message","bind_name":"bind1"},
   } satisfies SendSMSRequest;
 
   try {
@@ -197,7 +197,7 @@ async function example() {
 
   const body = {
     // SmsSendBatch
-    smsSendBatch: ...,
+    smsSendBatch: {"from":"12345","phone_numbers":["12025550123","12025550124"],"message":"This is a test message","bind_name":"bind1","campaign_name":"Test Campaign"},
   } satisfies SendSMSBatchRequest;
 
   try {

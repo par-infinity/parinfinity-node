@@ -1,6 +1,6 @@
 {
   "name": "parinfinity",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Node.js SDK for the PAR Infinity CPaaS API",
   "author": "PAR Infinity",
   "homepage": "https://par-infinity.com/developers/sdks/",

@@ -41,7 +41,7 @@ async function example() {
 
   const body = {
     // ChatCompletionRequest
-    chatCompletionRequest: ...,
+    chatCompletionRequest: {"model":"your-model","messages":[{"role":"user","content":"Hello"}]},
     // string | Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once. (optional)
     idempotencyKey: order-1042-summary,
   } satisfies CreateChatCompletionRequest;
@@ -127,7 +127,7 @@ async function example() {
 
   const body = {
     // OpenAIChatRequest
-    openAIChatRequest: ...,
+    openAIChatRequest: {"model":"your-model","messages":[{"role":"user","content":"Hello"}]},
     // string | Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once. (optional)
     idempotencyKey: order-1042-summary,
   } satisfies CreateOpenAIChatCompletionRequest;

@@ -336,7 +336,7 @@ async function example() {
 
   const body = {
     // RevokeRcsMessageRequest
-    revokeRcsMessageRequest: ...,
+    revokeRcsMessageRequest: {"message_id":"0b7f2c3e-6a41-4c2d-9d55-2f1e8a7b9c10"},
   } satisfies RevokeRcsMessageOperationRequest;
 
   try {
@@ -418,7 +418,7 @@ async function example() {
 
   const body = {
     // SendRcsMessageRequest
-    sendRcsMessageRequest: ...,
+    sendRcsMessageRequest: {"from":"my-agent","to":"12025550123","message_type":"text","traffic_type":"transaction","message":"Your order has been shipped"},
   } satisfies SendRcsMessageOperationRequest;
 
   try {

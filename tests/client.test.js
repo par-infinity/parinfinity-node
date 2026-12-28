@@ -16,7 +16,7 @@ test('sends the documented request', async () => {
     const sent = await make('reused-drop').sendSms(sms);
     assert.equal(sent.originationMessageId, 'acba1293an');
     const [c] = await calls('reused-drop');
-    assert.deepEqual([c.method, c.path, c.auth, c.agent], ['POST', '/api/v1/sms/send/', 'test-key', 'parinfinity-node/0.2.0']);
+    assert.deepEqual([c.method, c.path, c.auth, c.agent], ['POST', '/api/v1/sms/send/', 'test-key', 'parinfinity-node/0.2.1']);
     assert.deepEqual(JSON.parse(c.body), { from: '12345', to: '12025550123', message: 'Hi', bind_name: 'b' });
 });
 
